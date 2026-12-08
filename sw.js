@@ -1,4 +1,4 @@
-const CACHE = 'tarjetas-v32';
+const CACHE = 'tarjetas-v33';
 const ASSETS = [
   '/tarjetas/',
   '/tarjetas/index.html',
