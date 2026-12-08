@@ -69,20 +69,26 @@
   }
   .home-header h1 span { font-style: italic; color: var(--accent); }
 
-  .filter-pill {
-    background: var(--surface);
-    color: var(--ink-2);
-    border: 1.5px solid var(--border);
+  #pills-row {
+    background: var(--accent-light);
     border-radius: 99px;
-    padding: 6px 14px;
+    padding: 4px;
+  }
+  .filter-pill {
+    flex: 1;
+    background: transparent;
+    color: var(--ink-2);
+    border: none;
+    border-radius: 99px;
+    padding: 8px 0;
     font-size: 13px;
     font-weight: 500;
     font-family: 'DM Sans', sans-serif;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .filter-pill:hover { border-color: var(--accent); color: var(--ink); }
-  .filter-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .filter-pill:hover { color: var(--ink); }
+  .filter-pill.active { background: var(--accent); color: #fff; }
 
   .deck-list { padding: 8px 16px 0; }
   #deck-list-wrap { padding-bottom: 0; position: relative; }
@@ -599,10 +605,19 @@
     transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
     user-select: none;
   }
-  .word-item:last-child { border-bottom: none; }
   .word-item.dragging { opacity: 0.4; }
   .word-en { flex: 1; font-size: 14px; font-weight: 500; min-width: 0; }
   .word-es { flex: 1; font-size: 14px; color: var(--accent); font-style: italic; min-width: 0; }
+
+  .word-list { border-top: 1px solid var(--border); }
+
+  #tense-row { display: flex; gap: 8px; margin: 18px 0 18px; }
+  .tense-pill { flex: 1; background: var(--surface-2); color: var(--ink-2); border: none; border-radius: 99px; padding: 9px 0; font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.18s ease, color 0.18s ease; }
+  .tense-pill.active { background: var(--accent); color: #fff; }
+
+  .detail-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; cursor: pointer; }
+  .add-card-fab { background: none; color: var(--accent); border: none; font-size: 26px; font-weight: 500; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 4px; }
+  .icon-trash-btn { flex-shrink: 0; border: none; background: none; color: var(--red); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; }
 
   #deck-detail-name { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 4px; letter-spacing: -0.3px; }
   #deck-detail-count { color: var(--ink-2); font-size: 13px; margin-bottom: 20px; }
@@ -863,7 +878,7 @@
     <!-- Pills row -->
     <div id="pills-row" style="display:flex;gap:6px;margin-top:14px;margin-bottom:0;">
       <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">All</button>
-      <button class="filter-pill" data-filter="situations" onclick="setFilter('situations')">Situations</button>
+      <button class="filter-pill" data-filter="situations" onclick="setFilter('situations')">Topics</button>
       <button class="filter-pill" data-filter="verbs" onclick="setFilter('verbs')">Verbs</button>
       <button class="filter-pill" data-filter="due" onclick="setFilter('due')" id="due-pill">Due</button>
     </div>
@@ -986,25 +1001,14 @@
 <!-- MODAL: Add/Edit Deck -->
 <div class="modal-overlay" id="modal-deck">
   <div class="modal">
-    <h2 id="modal-deck-title">New deck</h2>
+    <h2>New deck</h2>
     <div class="form-group">
       <label>Deck name <span id="deck-name-counter" style="font-weight:400;color:var(--ink-3);float:right">0/16</span></label>
       <input type="text" id="deck-name-input" placeholder="e.g. Food &amp; Drinks" maxlength="16" oninput="document.getElementById('deck-name-counter').textContent=this.value.length+'/16'" />
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('modal-deck')">Cancel</button>
-      <button class="btn-primary" id="save-deck-btn" onclick="saveDeck()">Create deck</button>
-    </div>
-    <!-- Edit-only section: word list + delete deck -->
-    <div id="edit-deck-words-section" style="display:none;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <span style="font-size:13px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:0.8px">Cards</span>
-        <button onclick="openAddWordModal(editingDeckId)" style="background:none;border:none;font-size:13px;color:var(--accent);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;">＋ Add card</button>
-      </div>
-      <div class="word-list" id="edit-deck-word-list"></div>
-      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
-        <button onclick="confirmDeleteDeck(editingDeckId)" style="background:none;border:none;color:var(--red);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;">Delete this deck</button>
-      </div>
+      <button class="btn-primary" onclick="saveDeck()">Create deck</button>
     </div>
   </div>
 </div>
@@ -1048,20 +1052,47 @@
 <!-- MODAL: Deck Detail -->
 <div class="modal-overlay" id="modal-deck-detail">
   <div class="modal">
-    <div id="deck-detail-name"></div>
-    <div id="deck-detail-count"></div>
-    <div class="modal-actions" style="margin-top:0;margin-bottom:20px">
-      <button class="btn-primary" onclick="openAddWordModal(currentDetailDeckId); closeModal('modal-deck-detail')">＋ Add card</button>
-      <button class="btn-secondary" onclick="openEditDeckModal(currentDetailDeckId); closeModal('modal-deck-detail')">Edit deck</button>
+    <div class="detail-title-row" onclick="openRenameDeckModal(currentDetailDeckId)">
+      <div>
+        <div id="deck-detail-name"></div>
+        <div id="deck-detail-count"></div>
+      </div>
+      <button class="add-card-fab" onclick="event.stopPropagation(); openAddWordModal(currentDetailDeckId)" title="Add card">＋</button>
     </div>
+    <div id="tense-row" style="display:none;"></div>
     <div class="word-list" id="detail-word-list"></div>
+  </div>
+</div>
+
+<!-- MODAL: Rename / Delete Deck -->
+<div class="modal-overlay" id="modal-rename-deck">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h2 style="margin-bottom:0;">Rename deck</h2>
+      <button class="icon-trash-btn" id="rename-deck-delete-btn" title="Delete deck">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      </button>
+    </div>
+    <div class="form-group">
+      <label>Deck name</label>
+      <input type="text" id="rename-deck-input" maxlength="16" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-rename-deck')">Cancel</button>
+      <button class="btn-primary" id="rename-deck-save-btn">Save</button>
+    </div>
   </div>
 </div>
 
 <!-- MODAL: Edit Word -->
 <div class="modal-overlay" id="modal-edit-word">
   <div class="modal">
-    <h2>Edit card</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h2 style="margin-bottom:0;">Edit card</h2>
+      <button class="icon-trash-btn" id="edit-word-delete-btn" title="Delete card">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      </button>
+    </div>
     <div class="form-group">
       <label>English</label>
       <input type="text" id="edit-word-en-input" />
@@ -1239,6 +1270,7 @@ const defaultDecks = [
 let decks = [];
 let editingDeckId = null;
 let currentDetailDeckId = null;
+let activeTenses = new Set(['present', 'past', 'future']);
 let currentDeckId = null;
 let studyQueue = [];
 let missedCards = [];
@@ -1379,6 +1411,7 @@ function setFilter(filter) {
     p.classList.toggle('active', p.dataset.filter === filter);
   });
   renderHome();
+  animateCardsIn('deck-list');
 }
 
 function daysAgoLabel(ts) {
@@ -2314,14 +2347,9 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
 window.speechSynthesis && (window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices());
 
 // ── MODALS ──
-function openAddDeckModal(id) {
-  editingDeckId = id || null;
-  document.getElementById('modal-deck-title').textContent = id ? 'Edit deck' : 'New deck';
-  document.getElementById('save-deck-btn').textContent = id ? 'Save changes' : 'Create deck';
-  const deck = id ? decks.find(d => d.id === id) : null;
-  document.getElementById('deck-name-input').value = deck ? deck.name : '';
-  document.getElementById('deck-name-counter').textContent = (deck ? deck.name.length : 0) + '/16';
-  document.getElementById('edit-deck-words-section').style.display = 'none';
+function openAddDeckModal() {
+  document.getElementById('deck-name-input').value = '';
+  document.getElementById('deck-name-counter').textContent = '0/16';
   openModal('modal-deck');
   setTimeout(() => document.getElementById('deck-name-input').focus(), 200);
 }
@@ -2329,14 +2357,26 @@ function openAddDeckModal(id) {
 function saveDeck() {
   const name = document.getElementById('deck-name-input').value.trim();
   if (!name) { showToast('Please enter a deck name'); return; }
-  if (editingDeckId) {
-    const deck = decks.find(d => d.id === editingDeckId);
-    if (deck) deck.name = name;
-  } else {
-    decks.push({ id: uid(), name, lastStudied: null, cards: [] });
-  }
+  decks.push({ id: uid(), name, lastStudied: null, cards: [] });
   save(); renderHome(); closeModal('modal-deck');
-  showToast(editingDeckId ? 'Deck updated' : 'Deck created!');
+  showToast('Deck created!');
+}
+
+function openRenameDeckModal(deckId) {
+  const deck = decks.find(d => d.id === deckId);
+  if (!deck) return;
+  document.getElementById('rename-deck-input').value = deck.name;
+  openModal('modal-rename-deck');
+  setTimeout(() => document.getElementById('rename-deck-input').focus(), 200);
+}
+
+function saveRenameDeck() {
+  const deck = decks.find(d => d.id === currentDetailDeckId);
+  if (!deck) return;
+  const name = document.getElementById('rename-deck-input').value.trim();
+  deck.name = name || deck.name;
+  document.getElementById('deck-detail-name').textContent = deck.name;
+  save(); renderHome(); closeModal('modal-rename-deck');
 }
 
 function showConfirm(title, msg, onOk) {
@@ -2359,22 +2399,6 @@ function confirmDeleteWord(deckId, cardId) {
     () => deleteWord(deckId, cardId)
   );
 }
-
-function openEditDeckModal(deckId) {
-  editingDeckId = deckId;
-  const deck = decks.find(d => d.id === deckId);
-  if (!deck) return;
-  document.getElementById('modal-deck-title').textContent = 'Edit deck';
-  document.getElementById('save-deck-btn').textContent = 'Save changes';
-  document.getElementById('deck-name-input').value = deck.name;
-  document.getElementById('deck-name-counter').textContent = deck.name.length + '/16';
-  document.getElementById('edit-deck-words-section').style.display = 'block';
-  renderEditDeckWordList(deck);
-  openModal('modal-deck');
-  setTimeout(() => document.getElementById('deck-name-input').focus(), 200);
-}
-
-function editDeck(id) { openAddDeckModal(id); }
 
 function confirmDeleteDeck(id) {
   const deck = decks.find(d => d.id === id);
@@ -2428,30 +2452,76 @@ function saveWord() {
   if (!deck) return;
   deck.cards.push({ id: uid(), en, es, ctx: '' });
   save(); renderHome(); closeModal('modal-word');
+  if (currentDetailDeckId === deckId) {
+    document.getElementById('deck-detail-count').textContent = `${deck.cards.length} cards`;
+    document.getElementById('tense-row').style.display = hasTenses(deck) ? 'flex' : 'none';
+    renderTenseRow(deck);
+    renderDetailWordList(deck);
+  }
   showToast('Word added!');
 }
 
 function openDeckDetailModal(deckId) {
   currentDetailDeckId = deckId;
+  activeTenses = new Set(['present', 'past', 'future']);
   const deck = decks.find(d => d.id === deckId);
   if (!deck) return;
   document.getElementById('deck-detail-name').textContent = deck.name;
   document.getElementById('deck-detail-count').textContent = `${deck.cards.length} cards`;
+  document.getElementById('tense-row').style.display = hasTenses(deck) ? 'flex' : 'none';
+  renderTenseRow(deck);
   renderDetailWordList(deck);
   openModal('modal-deck-detail');
+}
+
+function hasTenses(deck) { return deck.cards.some(c => c.tense); }
+
+function renderTenseRow(deck) {
+  const row = document.getElementById('tense-row');
+  row.innerHTML = '';
+  if (!hasTenses(deck)) return;
+  ['present', 'past', 'future'].forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'tense-pill' + (activeTenses.has(t) ? ' active' : '');
+    btn.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+    btn.addEventListener('click', () => {
+      if (activeTenses.has(t)) activeTenses.delete(t); else activeTenses.add(t);
+      renderTenseRow(deck);
+      updateWordListFiltered(deck);
+    });
+    row.appendChild(btn);
+  });
+}
+
+function updateWordListFiltered(deck) {
+  const list = document.getElementById('detail-word-list');
+  const rows = Array.from(list.querySelectorAll('.word-item'));
+  if (!rows.length) { renderDetailWordList(deck, true); return; }
+  const h = list.getBoundingClientRect().height;
+  list.style.minHeight = h + 'px';
+  rows.forEach(r => {
+    r.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
+    r.style.opacity = '0';
+    r.style.transform = 'translateY(-8px)';
+  });
+  setTimeout(() => {
+    renderDetailWordList(deck, true);
+    requestAnimationFrame(() => { list.style.transition = 'min-height 0.3s ease'; list.style.minHeight = '0px'; });
+  }, 220);
 }
 
 let editingWordDeckId = null;
 let editingWordId = null;
 
-function renderDetailWordList(deck) {
+function renderDetailWordList(deck, animate) {
   const list = document.getElementById('detail-word-list');
-  if (!deck.cards.length) {
-    list.innerHTML = '<p style="color:var(--ink-2);font-size:14px;text-align:center;padding:20px">No cards yet. Add some!</p>';
+  const cards = deck.cards.filter(c => !c.tense || activeTenses.has(c.tense));
+  if (!cards.length) {
+    list.innerHTML = `<p style="color:var(--ink-2);font-size:14px;text-align:center;padding:20px">${deck.cards.length ? 'No cards in this view.' : 'No cards yet. Add some!'}</p>`;
     return;
   }
   list.innerHTML = '';
-  deck.cards.forEach(card => {
+  cards.forEach((card, i) => {
     const row = document.createElement('div');
     row.className = 'word-item';
     row.dataset.id = card.id;
@@ -2459,47 +2529,27 @@ function renderDetailWordList(deck) {
     row.innerHTML = `
       <span class="word-en" style="flex:1;">${esc(card.en)}</span>
       <span class="word-es" style="flex:1;">${esc(card.es)}</span>
-      <button style="background:none;border:none;color:var(--ink-3);cursor:pointer;font-size:14px;padding:4px 6px;" data-del="${card.id}">✕</button>
     `;
     row.addEventListener('click', e => {
-      if (e.target.closest('button')) return;
+      if (row.classList.contains('dragging')) return;
       openEditWordModal(deck.id, card.id);
     });
-    const delBtn = row.querySelector('[data-del]');
-    delBtn.addEventListener('click', e => { e.stopPropagation(); confirmDeleteWord(deck.id, card.id); });
     attachWordDrag(row, deck.id);
+    if (animate) {
+      row.style.opacity = '0';
+      row.style.transform = 'translateY(-10px)';
+      row.style.transition = `opacity 0.5s ${i * 0.05}s cubic-bezier(0.22,1,0.36,1), transform 0.5s ${i * 0.05}s cubic-bezier(0.22,1,0.36,1)`;
+    }
     list.appendChild(row);
   });
-}
-
-function renderEditDeckWordList(deck) {
-  const list = document.getElementById('edit-deck-word-list');
-  if (!list) return;
-  if (!deck.cards.length) {
-    list.innerHTML = '<p style="color:var(--ink-2);font-size:13px;text-align:center;padding:12px 0">No cards yet.</p>';
-    return;
+  if (animate) {
+    requestAnimationFrame(() => {
+      list.querySelectorAll('.word-item').forEach(r => {
+        r.style.opacity = '1';
+        r.style.transform = 'translateY(0)';
+      });
+    });
   }
-  list.innerHTML = '';
-  deck.cards.forEach(card => {
-    const row = document.createElement('div');
-    row.className = 'word-item';
-    row.dataset.id = card.id;
-    row.style.cursor = 'pointer';
-    row.innerHTML = `
-      <span class="word-en" style="flex:1">${esc(card.en)}</span>
-      <span class="word-es" style="flex:1">${esc(card.es)}</span>
-      <button style="background:none;border:none;color:var(--ink-3);cursor:pointer;font-size:14px;padding:4px;" data-del="${card.id}">✕</button>
-    `;
-    row.addEventListener('click', e => {
-      if (e.target.closest('button')) return;
-      openEditWordModal(deck.id, card.id);
-    });
-    row.querySelector('[data-del]').addEventListener('click', e => {
-      e.stopPropagation();
-      confirmDeleteWord(deck.id, card.id);
-    });
-    list.appendChild(row);
-  });
 }
 
 function attachWordDrag(row, deckId) {
@@ -2642,7 +2692,7 @@ function saveEditWord() {
   card.en = en; card.es = es;
   save(); renderHome();
   const updatedDeck = decks.find(d => d.id === editingWordDeckId);
-  if (updatedDeck) { renderDetailWordList(updatedDeck); renderEditDeckWordList(updatedDeck); }
+  if (updatedDeck) renderDetailWordList(updatedDeck);
   closeModal('modal-edit-word');
   showToast('Word updated!');
 }
@@ -2652,15 +2702,28 @@ function deleteWord(deckId, cardId) {
   if (!deck) return;
   deck.cards = deck.cards.filter(c => c.id !== cardId);
   save(); renderHome();
-  renderDetailWordList(deck);
-  renderEditDeckWordList(deck);
+  if (currentDetailDeckId === deckId) {
+    document.getElementById('tense-row').style.display = hasTenses(deck) ? 'flex' : 'none';
+    renderTenseRow(deck);
+    renderDetailWordList(deck);
+  }
   const countEl = document.getElementById('deck-detail-count');
   if (countEl) countEl.textContent = `${deck.cards.length} cards`;
+  closeModal('modal-edit-word');
   showToast('Word removed');
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.getElementById('edit-word-delete-btn').addEventListener('click', () => {
+  confirmDeleteWord(editingWordDeckId, editingWordId);
+});
+document.getElementById('rename-deck-save-btn').addEventListener('click', saveRenameDeck);
+document.getElementById('rename-deck-delete-btn').addEventListener('click', () => {
+  closeModal('modal-rename-deck');
+  confirmDeleteDeck(currentDetailDeckId);
+});
 document.querySelectorAll('.modal-overlay').forEach(o => {
   o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
 });
@@ -3695,7 +3758,7 @@ function switchToView(view) {
       } else {
         pillsRow.innerHTML = `
           <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">All</button>
-          <button class="filter-pill" data-filter="situations" onclick="setFilter('situations')">Situations</button>
+          <button class="filter-pill" data-filter="situations" onclick="setFilter('situations')">Topics</button>
           <button class="filter-pill" data-filter="verbs" onclick="setFilter('verbs')">Verbs</button>
           <button class="filter-pill" data-filter="due" onclick="setFilter('due')" id="due-pill">Due</button>
         `;
@@ -3931,6 +3994,7 @@ playerSentences = [];
 document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
 showScreen('home');
 renderHome();
+animateCardsIn('deck-list');
 renderScripts();
 setupHomeSwipe();
 setTimeout(setupPlayerTextSelection, 500);
