@@ -70,7 +70,8 @@
   .home-header h1 span { font-style: italic; color: var(--accent); }
 
   #pills-row {
-    background: var(--accent-light);
+    background: #FDFCFA;
+    border: 1px solid var(--border);
     border-radius: 99px;
     padding: 4px;
   }
@@ -3754,8 +3755,10 @@ function switchToView(view) {
     pillsRow.style.opacity = '0';
     setTimeout(() => {
       if (isScripts) {
-        pillsRow.innerHTML = '<button class="filter-pill active">All</button>';
+        pillsRow.innerHTML = '';
+        pillsRow.style.display = 'none';
       } else {
+        pillsRow.style.display = 'flex';
         pillsRow.innerHTML = `
           <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">All</button>
           <button class="filter-pill" data-filter="situations" onclick="setFilter('situations')">Topics</button>
